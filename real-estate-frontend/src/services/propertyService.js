@@ -22,6 +22,8 @@ const MOCK_PROPERTIES = [
     images: ['https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800'],
     owner: { name: 'John Sharma', phone: '+91 9876543210' },
     createdAt: new Date().toISOString(),
+    latitude: 28.4595,
+    longitude: 77.0266,
   },
   {
     _id: '2',
@@ -42,6 +44,8 @@ const MOCK_PROPERTIES = [
     images: ['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800'],
     owner: { name: 'Priya Patel', phone: '+91 9876543211' },
     createdAt: new Date().toISOString(),
+    latitude: 12.9716,
+    longitude: 77.5946,
   },
   {
     _id: '3',
@@ -62,6 +66,8 @@ const MOCK_PROPERTIES = [
     images: ['https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800'],
     owner: { name: 'Rahul Mehta', phone: '+91 9876543212' },
     createdAt: new Date().toISOString(),
+    latitude: 18.5204,
+    longitude: 73.8567,
   },
   {
     _id: '4',
@@ -82,6 +88,8 @@ const MOCK_PROPERTIES = [
     images: ['https://images.unsplash.com/photo-1497366216548-37526070297c?w=800'],
     owner: { name: 'Amit Kumar', phone: '+91 9876543213' },
     createdAt: new Date().toISOString(),
+    latitude: 28.6139,
+    longitude: 77.2090,
   },
   {
     _id: '5',
@@ -102,6 +110,8 @@ const MOCK_PROPERTIES = [
     images: ['https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800'],
     owner: { name: 'Suresh Reddy', phone: '+91 9876543214' },
     createdAt: new Date().toISOString(),
+    latitude: 17.3850,
+    longitude: 78.4867,
   },
   {
     _id: '6',
@@ -122,6 +132,8 @@ const MOCK_PROPERTIES = [
     images: ['https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=800'],
     owner: { name: 'Mumbai Realty', phone: '+91 9876543215' },
     createdAt: new Date().toISOString(),
+    latitude: 19.0760,
+    longitude: 72.8777,
   },
 ]
 
@@ -261,6 +273,20 @@ function normalizeDetail(p) {
     three_d_tour_url: p.three_d_tour_url,
     satellite_view_url: p.satellite_view_url,
     createdAt: new Date().toISOString(),
+    panoramaImage: p.three_d_tour_url || 'https://pannellum.org/images/alma.jpg',
+    floorPlan: 'https://images.unsplash.com/photo-1536895058696-a69b1c7ba34e?w=1200',
+    priceHistory: [
+      { year: '2019', price: p.price * 0.75 },
+      { year: '2020', price: p.price * 0.82 },
+      { year: '2021', price: p.price * 0.88 },
+      { year: '2022', price: p.price * 0.94 },
+      { year: '2023', price: p.price }
+    ],
+    lifestyleScores: {
+      walkability: 85,
+      transit: 78,
+      schools: 92
+    }
   }
 }
 
@@ -301,6 +327,29 @@ export const propertyService = {
   async getPropertyById(id) {
     if (USE_MOCK) {
       const property = MOCK_PROPERTIES.find((p) => p._id === id)
+      if (property) {
+        // Universal high-res mock 360 panorama image
+        property.panoramaImage = 'https://pannellum.org/images/alma.jpg'
+        
+        // Mock Floor plan blueprint
+        property.floorPlan = 'https://images.unsplash.com/photo-1536895058696-a69b1c7ba34e?w=1200'
+        
+        // Mock price history based on current price
+        property.priceHistory = [
+          { year: '2019', price: property.price * 0.75 },
+          { year: '2020', price: property.price * 0.82 },
+          { year: '2021', price: property.price * 0.88 },
+          { year: '2022', price: property.price * 0.94 },
+          { year: '2023', price: property.price }
+        ]
+        
+        // Mock lifestyle AI scores
+        property.lifestyleScores = {
+          walkability: 85,
+          transit: 78,
+          schools: 92
+        }
+      }
       return { property }
     }
     const response = await api.get(`/properties/${id}`)

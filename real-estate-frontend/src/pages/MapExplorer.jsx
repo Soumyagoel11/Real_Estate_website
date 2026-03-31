@@ -4,7 +4,6 @@ import { FaSearch, FaTimes, FaInfoCircle } from 'react-icons/fa'
 import SatelliteMap from '../components/SatelliteMap'
 import { mapService } from '../services/mapService'
 import { formatPrice, formatArea } from '../utils/helpers'
-import { MAPBOX_TOKEN } from '../utils/constants'
 import './MapExplorer.css'
 
 function MapExplorer() {
@@ -33,7 +32,11 @@ function MapExplorer() {
   const handleParcelClick = (parcel) => {
     setSelectedParcel(parcel)
     if (parcel?.coordinates?.[0]) {
-      setCenter(parcel.coordinates[0])
+      // parcel.coordinates is [lng, lat] from Mapbox/DB. Leaflet expects [lat, lng]
+      setCenter([parcel.coordinates[0][1], parcel.coordinates[0][0]])
+      setZoom(16)
+    } else if (parcel?.lat != null && parcel?.lng != null) {
+      setCenter([parcel.lat, parcel.lng])
       setZoom(16)
     }
   }
@@ -84,9 +87,6 @@ function MapExplorer() {
         <div className="sidebar-header">
           <h2>Satellite Land Explorer</h2>
           <p>Green markers show listings with coordinates from your database.</p>
-          {!MAPBOX_TOKEN && (
-            <p className="sidebar-token-warning">Set VITE_MAPBOX_TOKEN in .env for the map.</p>
-          )}
         </div>
 
         <div className="search-section">

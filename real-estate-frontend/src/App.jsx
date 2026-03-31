@@ -12,6 +12,8 @@ import Register from './pages/Register'
 import Wishlist from './pages/Wishlist'
 import MapExplorer from './pages/MapExplorer'
 import PrivateRoute from './components/PrivateRoute'
+import Chatbot from './components/Chatbot'
+import CompareActionBar from './components/CompareActionBar'
 
 function App() {
   return (
@@ -60,6 +62,8 @@ function App() {
         </Routes>
       </main>
       <Footer />
+      <CompareActionBar />
+      <Chatbot />
     </div>
   )
 }

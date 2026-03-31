@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { FaCompress, FaExpand } from 'react-icons/fa'
 import { getPanoramaUrl } from '../utils/helpers'
 import './PanoramaViewer.css'
@@ -28,6 +29,7 @@ function PanoramaViewer({ panoramaUrl, hotspots = [] }) {
     container.appendChild(renderer.domElement)
 
     const textureLoader = new THREE.TextureLoader()
+    textureLoader.crossOrigin = 'Anonymous'
     textureLoader.load(
       getPanoramaUrl(panoramaUrl),
       (texture) => {
@@ -47,57 +49,19 @@ function PanoramaViewer({ panoramaUrl, hotspots = [] }) {
       }
     )
 
-    let isMouseDown = false
-    let mouseX = 0
-    let mouseY = 0
-    let lon = 0
-    let lat = 0
-    let phi = 0
-    let theta = 0
+    const controls = new OrbitControls(camera, renderer.domElement)
+    controls.enableZoom = true
+    controls.enablePan = false
+    controls.enableDamping = true
+    controls.dampingFactor = 0.05
+    controls.autoRotate = false
+    // Invert the drag direction since we are inside the sphere
+    controls.rotateSpeed = -0.4
 
-    const onMouseDown = (e) => {
-      isMouseDown = true
-      mouseX = e.clientX
-      mouseY = e.clientY
-    }
-
-    const onMouseMove = (e) => {
-      if (!isMouseDown) return
-      lon -= (e.clientX - mouseX) * 0.1
-      lat += (e.clientY - mouseY) * 0.1
-      lat = Math.max(-85, Math.min(85, lat))
-      mouseX = e.clientX
-      mouseY = e.clientY
-    }
-
-    const onMouseUp = () => {
-      isMouseDown = false
-    }
-
-    const onWheel = (e) => {
-      camera.fov += e.deltaY * 0.05
-      camera.fov = Math.max(30, Math.min(90, camera.fov))
-      camera.updateProjectionMatrix()
-    }
-
-    container.addEventListener('mousedown', onMouseDown)
-    container.addEventListener('mousemove', onMouseMove)
-    container.addEventListener('mouseup', onMouseUp)
-    container.addEventListener('mouseleave', onMouseUp)
-    container.addEventListener('wheel', onWheel)
-
+    let animationId
     const animate = () => {
-      requestAnimationFrame(animate)
-
-      phi = THREE.MathUtils.degToRad(90 - lat)
-      theta = THREE.MathUtils.degToRad(lon)
-
-      camera.lookAt(
-        500 * Math.sin(phi) * Math.cos(theta),
-        500 * Math.cos(phi),
-        500 * Math.sin(phi) * Math.sin(theta)
-      )
-
+      animationId = requestAnimationFrame(animate)
+      controls.update()
       renderer.render(scene, camera)
     }
 
@@ -114,14 +78,13 @@ function PanoramaViewer({ panoramaUrl, hotspots = [] }) {
     window.addEventListener('resize', handleResize)
 
     return () => {
+      cancelAnimationFrame(animationId)
       window.removeEventListener('resize', handleResize)
-      container.removeEventListener('mousedown', onMouseDown)
-      container.removeEventListener('mousemove', onMouseMove)
-      container.removeEventListener('mouseup', onMouseUp)
-      container.removeEventListener('mouseleave', onMouseUp)
-      container.removeEventListener('wheel', onWheel)
+      controls.dispose()
       renderer.dispose()
-      container.innerHTML = ''
+      if (container.contains(renderer.domElement)) {
+        container.removeChild(renderer.domElement)
+      }
     }
   }, [panoramaUrl])
 

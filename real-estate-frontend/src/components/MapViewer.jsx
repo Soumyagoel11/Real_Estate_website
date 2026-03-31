@@ -1,79 +1,72 @@
-import { useEffect, useRef, useState } from 'react'
-import mapboxgl from 'mapbox-gl'
-import { MAPBOX_TOKEN } from '../utils/constants'
+import { useEffect } from 'react'
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
 import './MapViewer.css'
 
-mapboxgl.accessToken = MAPBOX_TOKEN
+// Fix generic map marker icon issue with Webpack/Vite
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
+  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
+  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+});
+
+function ChangeView({ center, zoom }) {
+  const map = useMap()
+  useEffect(() => {
+    if (center && center.length === 2 && center[0] != null && center[1] != null) {
+      map.setView(center, zoom)
+    }
+  }, [center, zoom, map])
+  return null
+}
 
 function MapViewer({ 
-  center = [78.9629, 20.5937], 
+  center = [20.5937, 78.9629], // Default India center [lat, lng]
   zoom = 4, 
   markers = [],
   onMarkerClick,
   onMapClick,
   interactive = true 
 }) {
-  const mapContainer = useRef(null)
-  const map = useRef(null)
-  const [mapLoaded, setMapLoaded] = useState(false)
-
-  useEffect(() => {
-    if (map.current) return
-
-    map.current = new mapboxgl.Map({
-      container: mapContainer.current,
-      style: 'mapbox://styles/mapbox/streets-v12',
-      center: center,
-      zoom: zoom,
-      interactive: interactive
-    })
-
-    map.current.on('load', () => {
-      setMapLoaded(true)
-    })
-
-    if (!interactive) {
-      map.current.scrollZoom.disable()
-      map.current.dragPan.disable()
-    }
-
-    return () => {
-      if (map.current) {
-        map.current.remove()
-        map.current = null
-      }
-    }
-  }, [center, zoom, interactive])
-
-  useEffect(() => {
-    if (!mapLoaded || !map.current) return
-
-    markers.forEach(marker => {
-      const el = document.createElement('div')
-      el.className = 'map-marker'
-      el.innerHTML = `<span>${marker.price || ''}</span>`
-      
-      const popup = new mapboxgl.Popup({ offset: 25 })
-        .setHTML(`
-          <div class="marker-popup">
-            <h4>${marker.title}</h4>
-            <p>${marker.location}</p>
-          </div>
-        `)
-
-      const mapMarker = new mapboxgl.Marker(el)
-        .setLngLat(marker.coordinates)
-        .setPopup(popup)
-        .addTo(map.current)
-
-      el.addEventListener('click', () => {
-        if (onMarkerClick) onMarkerClick(marker)
-      })
-    })
-  }, [markers, mapLoaded, onMarkerClick])
-
   return (
-    <div className="map-viewer" ref={mapContainer}></div>
+    <div className="map-viewer">
+      <MapContainer 
+        center={center} 
+        zoom={zoom} 
+        scrollWheelZoom={interactive}
+        dragging={interactive}
+        style={{ height: '100%', width: '100%' }}
+      >
+        <ChangeView center={center} zoom={zoom} />
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
+        {markers.map((marker, index) => {
+          const pos = marker.coordinates || center;
+          if (!pos || pos.length !== 2 || pos[0] == null || pos[1] == null) return null;
+          return (
+            <Marker 
+              key={index} 
+              position={pos}
+              eventHandlers={{
+                click: () => onMarkerClick && onMarkerClick(marker),
+              }}
+            >
+              <Popup>
+                <div className="marker-popup">
+                  <h4>{marker.title}</h4>
+                  <p>{marker.location}</p>
+                  {marker.price && <p className="font-bold mt-1">{marker.price}</p>}
+                </div>
+              </Popup>
+            </Marker>
+          )
+        })}
+      </MapContainer>
+    </div>
   )
 }
 

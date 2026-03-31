@@ -1,15 +1,18 @@
 import { Link } from 'react-router-dom'
-import { FaHeart, FaBed, FaBath, FaRulerCombined, FaMapMarkerAlt, FaCheckCircle } from 'react-icons/fa'
+import { FaHeart, FaBed, FaBath, FaRulerCombined, FaMapMarkerAlt, FaCheckCircle, FaBalanceScale } from 'react-icons/fa'
 import { useAuth } from '../context/AuthContext'
 import { useProperty } from '../context/PropertyContext'
+import { useCompare } from '../context/CompareContext'
 import { formatPrice, formatArea, getImageUrl, getPropertyTypeLabel, getStatusColor } from '../utils/helpers'
 import './PropertyCard.css'
 
 function PropertyCard({ property, onWishlistToggle }) {
   const { user } = useAuth()
   const { wishlist, addToWishlist, removeFromWishlist } = useProperty()
+  const { isSelectedForCompare, addToCompare, removeFromCompare } = useCompare()
   
   const isWishlisted = wishlist.includes(property._id)
+  const isCompared = isSelectedForCompare(property._id)
 
   const handleWishlistClick = (e) => {
     e.preventDefault()
@@ -24,6 +27,16 @@ function PropertyCard({ property, onWishlistToggle }) {
       removeFromWishlist(property._id)
     } else {
       addToWishlist(property._id)
+    }
+  }
+
+  const handleCompareClick = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    if (isCompared) {
+      removeFromCompare(property._id)
+    } else {
+      addToCompare(property)
     }
   }
 
@@ -63,6 +76,13 @@ function PropertyCard({ property, onWishlistToggle }) {
         <div className="property-type-badge">
           {getPropertyTypeLabel(property.type)}
         </div>
+        <button 
+          className={`compare-btn ${isCompared ? 'active' : ''}`}
+          onClick={handleCompareClick}
+          title="Compare Property"
+        >
+          <FaBalanceScale />
+        </button>
       </div>
 
       <div className="property-content">

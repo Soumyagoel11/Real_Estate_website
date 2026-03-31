@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import { AuthProvider } from './context/AuthContext'
 import { PropertyProvider } from './context/PropertyContext'
+import { CompareProvider } from './context/CompareContext'
 import { ThemeProvider } from './context/ThemeContext'
 import './styles/global.css'
 
@@ -13,7 +14,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <ThemeProvider>
         <AuthProvider>
           <PropertyProvider>
-            <App />
+            <CompareProvider>
+              <App />
+            </CompareProvider>
           </PropertyProvider>
         </AuthProvider>
       </ThemeProvider>

@@ -1,4 +1,4 @@
-import { MapContainer, TileLayer, Marker, Polygon, Popup } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Polygon, Popup, useMap } from "react-leaflet";
 import { useEffect, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -26,25 +26,31 @@ function getColor(status) {
   }
 }
 
+function ChangeView({ center, zoom }) {
+  const map = useMap();
+  useEffect(() => {
+    if (center && center.length === 2) {
+      map.setView(center, zoom);
+    }
+  }, [center, zoom, map]);
+  return null;
+}
+
 function SatelliteMap({
   center = [20.5937, 78.9629], // Leaflet uses [lat, lng]
   zoom = 10,
   parcels = [],
   onParcelClick,
 }) {
-  const [mapCenter, setMapCenter] = useState(center);
-
-  useEffect(() => {
-    setMapCenter(center);
-  }, [center]);
 
   return (
     <div className="satellite-map">
       <MapContainer
-        center={mapCenter}
+        center={center}
         zoom={zoom}
         style={{ height: "100%", width: "100%" }}
       >
+        <ChangeView center={center} zoom={zoom} />
         {/* Free Tile Layer (OpenStreetMap) */}
         <TileLayer
           attribution="&copy; OpenStreetMap contributors"

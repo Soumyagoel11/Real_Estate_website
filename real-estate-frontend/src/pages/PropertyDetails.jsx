@@ -9,6 +9,10 @@ import { useAuth } from '../context/AuthContext'
 import { useProperty } from '../context/PropertyContext'
 import { propertyService } from '../services/propertyService'
 import { formatPrice, formatArea, formatDate, getPropertyTypeLabel, getImageUrl } from '../utils/helpers'
+import PriceHistoryChart from '../components/PriceHistoryChart'
+import EMICalculator from '../components/EMICalculator'
+import LifestyleScores from '../components/LifestyleScores'
+import FloorPlanViewer from '../components/FloorPlanViewer'
 import './PropertyDetails.css'
 
 function PropertyDetails() {
@@ -129,6 +133,14 @@ function PropertyDetails() {
           >
             Map
           </button>
+          {property.floorPlan && (
+            <button 
+              className={`tab ${activeTab === 'floorplan' ? 'active' : ''}`}
+              onClick={() => setActiveTab('floorplan')}
+            >
+              Floor Plan
+            </button>
+          )}
         </div>
 
         <div className="property-content">
@@ -145,17 +157,21 @@ function PropertyDetails() {
                 hotspots={property.panoramaHotspots || []}
               />
             )}
-            {activeTab === 'map' && property.coordinates && (
+            {activeTab === 'map' && (property.coordinates || (property.latitude && property.longitude)) && (
               <MapViewer 
-                center={property.coordinates}
+                // Leaflet uses [lat, lng]. If using property.coordinates which might be [lng, lat], let's swap.
+                center={property.latitude && property.longitude ? [property.latitude, property.longitude] : [property.coordinates[1] || property.coordinates[0], property.coordinates[0]]}
                 zoom={15}
                 markers={[{
-                  coordinates: property.coordinates,
+                  coordinates: property.latitude && property.longitude ? [property.latitude, property.longitude] : [property.coordinates[1] || property.coordinates[0], property.coordinates[0]],
                   title: property.title,
                   location: property.location,
-                  price: property.price
+                  price: formatPrice(property.price)
                 }]}
               />
+            )}
+            {activeTab === 'floorplan' && (
+              <FloorPlanViewer floorPlanUrl={property.floorPlan} />
             )}
 
             <div className="property-info">
@@ -199,6 +215,10 @@ function PropertyDetails() {
                 <p>{property.description}</p>
               </div>
 
+              {property.priceHistory && (
+                <PriceHistoryChart data={property.priceHistory} />
+              )}
+
               {property.reraDetails && (
                 <div className="rera-info">
                   <h3>RERA Information</h3>
@@ -210,6 +230,10 @@ function PropertyDetails() {
                     <p><strong>Status:</strong> {property.reraDetails.registrationStatus}</p>
                   </div>
                 </div>
+              )}
+
+              {property.lifestyleScores && (
+                <LifestyleScores scores={property.lifestyleScores} />
               )}
 
               <div className="property-amenities">
@@ -290,6 +314,9 @@ function PropertyDetails() {
                 </div>
               )}
             </div>
+            
+            <EMICalculator propertyPrice={property.price} />
+            
           </aside>
         </div>
       </div>
